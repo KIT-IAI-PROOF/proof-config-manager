@@ -23,7 +23,7 @@
         <gitUserId>KIT-IAI-PROOF</gitUserId>
         <gitRepoId>proof-config-manager</gitRepoId>
         <lombok.version>1.18.38</lombok.version>
-        <model.version>1.2.0</model.version>
+        <model.version>1.2.0-dev1</model.version>
     </properties>
 
     <dependencies>
