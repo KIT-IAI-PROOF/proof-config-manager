@@ -20,6 +20,7 @@ import edu.kit.iai.webis.proofmodels.dao.ProgramDao;
 import edu.kit.iai.webis.proofmodels.dao.WorkflowDao;
 import edu.kit.iai.webis.proofmodels.dto.Execution;
 import edu.kit.iai.webis.proofmodels.dto.Workflow;
+import edu.kit.iai.webis.proofmodels.enums.EWorkflowKind;
 import edu.kit.iai.webis.proofmodels.mapper.ExecutionMapper;
 import edu.kit.iai.webis.proofmodels.mapper.TemplateMapper;
 import edu.kit.iai.webis.proofmodels.mapper.WorkflowMapper;
@@ -28,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
@@ -58,18 +60,22 @@ public class WorkflowInteractor implements IWorkflowInteractor {
     private final Path fileStorageRoot;
     private final ObjectMapper mapper;
 
+    private static Specification<WorkflowDao> baseWorkflowSpecification() {
+        return (root, query, builder) -> builder.or(builder.isNull(root.get("workflowKind")), builder.equal(root.get("workflowKind"), EWorkflowKind.BASE));
+    }
+
     @Override
     public Page<Workflow> searchWorkflows(@NonNull final Request request) {
         final Specification<WorkflowDao> specification = createSpecification(request);
         final var pageable = createPageable(request);
-        final var result = this.workflowRepository.findAll(specification, pageable);
+        final var result = this.workflowRepository.findAll(specification.and(baseWorkflowSpecification()), pageable);
         return result.map(this.workflowMapper::convert);
     }
 
     @Override
     public List<Workflow> getWorkflows() {
-        final var result = this.workflowRepository.findAll();
-        return this.workflowMapper.convert(result);
+        final var result = this.workflowRepository.findAll(baseWorkflowSpecification(), Pageable.unpaged());
+        return this.workflowMapper.convert(result.toList());
     }
 
     @Override
